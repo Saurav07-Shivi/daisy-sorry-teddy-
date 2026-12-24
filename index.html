@@ -1,33 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#050309"><title>Daisy — Sorry Teddy</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050309}body{display:grid;place-items:center}.stage{width:min(100vw,56.25vh);height:min(100vh,177.7778vw);aspect-ratio:9/16;position:relative;background:#050309;overflow:hidden}canvas{width:100%;height:100%;display:block}.replay{position:absolute;right:12px;top:12px;border:1px solid #b99be0;background:#10091c;color:#f5eaff;border-radius:22px;padding:8px 13px;font:12px Arial}
-</style></head><body><main class="stage"><canvas id="art" width="900" height="1600"></canvas><button class="replay" id="replay">↻ Replay</button></main>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050309}body{display:grid;place-items:center}.stage{width:min(100vw,100vh);height:min(100vw,100vh);aspect-ratio:1/1;position:relative;background:#050309;flex:none}canvas{display:block;width:100%;height:100%}.replay{position:absolute;right:10px;top:10px;border:1px solid #b99be0;background:#10091cdd;color:#f5eaff;border-radius:22px;padding:8px 13px;font:12px Arial;z-index:2}
+</style></head><body><main class="stage"><canvas id="art" width="900" height="900"></canvas><button class="replay" id="replay">↻ Replay</button></main>
 <script>
-(()=>{const cv=document.getElementById('art'),ctx=cv.getContext('2d'),W=900,H=1600,OFF=350;
-const phrases=["I'm sorry","maaf kar do","Sorry yaar","lo siento","je suis désolé","es tut mir leid","mi dispiace","desculpa","прости меня","przepraszam","özür dilerim","maafkan aku","patawad","xin lỗi","kshama karo","mannichidu","kshamisu","amake khoma koro","mala maaf kar","mainu maaf kar de","aroha mai","anteeksi","förlåt","undskyld","signome","slicha","ana asif","pardon","het spijt me","I'm truly sorry","maaf karna","please forgive me"];
-const C={purple:"#7a4cc2",lav:"#d9c4ff",cream:"#fff2e2",fur:"#a86f45",light:"#e0ad7c",muzzle:"#f2d6b3",pink:"#f696dc"};
-let start=performance.now(),glows=[];
+(()=> {
+const W=900,H=900,CW=9,CH=18,cv=document.getElementById('art'),ctx=cv.getContext('2d',{alpha:false});
+const phrases=["I'm sorry","maaf kar do","Sorry yaar","lo siento","je suis désolé","es tut mir leid","mi dispiace","desculpa","прости меня","przepraszam","özür dilerim","maafkan aku","patawad","xin lỗi","kshama karo","mannichidu","kshamisu","amake khoma koro","mala maaf kar","mainu maaf kar de","aroha mai","anteeksi","förlåt","undskyld","signome","slicha","ana asif","pardon","het spijt me","het spijt me","DAISY, I'm sorry"];
+const PURPLE="#7a4cc2",LAV="#d9c4ff",CREAM="#fff2e2",FUR="#a86f45",LIGHT="#e0ad7c",MUZZLE="#f2d6b3",PINK="#f696dc";
+let start=performance.now(),glow=[];
+const scene=document.createElement('canvas');scene.width=W;scene.height=H;const sc=scene.getContext('2d');
+const words=document.createElement('canvas');words.width=W;words.height=H;const wc=words.getContext('2d');
+const frame=document.createElement('canvas');frame.width=W;frame.height=H;const fc=frame.getContext('2d');
+const rows=[];
+for(let r=0;r<50;r++){let line="";while(line.length<440)line+=phrases[Math.floor(Math.random()*phrases.length)]+" · ";rows.push({line,offset:Math.random()*600,speed:(Math.random()<.5?-1:1)*(8+Math.random()*10)})}
 function heart(c,x,y,s,color){c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,8);c.bezierCurveTo(-22,-8,-15,-24,0,-12);c.bezierCurveTo(15,-24,22,-8,0,8);c.closePath();c.fillStyle=color;c.fill();c.restore()}
-function sceneAt(t){let s=document.createElement('canvas');s.width=900;s.height=900;let c=s.getContext('2d');
-if(t<6.2){let x=120,y=230,w=660,h=430;c.fillStyle=C.purple;c.fillRect(x,y,w,h);c.strokeStyle=C.lav;c.lineWidth=14;c.strokeRect(x,y,w,h);c.beginPath();c.moveTo(x,y);c.lineTo(450,y+h*.55);c.lineTo(x+w,y);c.moveTo(x,y+h);c.lineTo(450,y+h*.45);c.lineTo(x+w,y+h);c.stroke();let p=1+.15*Math.max(Math.exp(-Math.pow((t-2.8)/.12,2)),Math.exp(-Math.pow((t-3.25)/.12,2)));heart(c,450,465,2.4*p,"#e1a8ff");c.font="bold 112px Georgia";c.textAlign="center";c.textBaseline="middle";c.lineWidth=9;c.strokeStyle="#10051e";c.strokeText("DAISY",450,575);c.fillStyle=C.cream;c.fillText("DAISY",450,575);
-}else{let cx=450,cy=300,beat=1+.06*Math.exp(-Math.pow((t%1.15)/.07,2))+.04*Math.exp(-Math.pow(((t%1.15)-.22)/.07,2));
-for(let sx of [-1,1]){c.fillStyle=C.fur;c.beginPath();c.ellipse(cx+sx*80,cy+372,65,42,0,0,Math.PI*2);c.fill();c.beginPath();c.arc(cx+sx*105,cy-100,58,0,Math.PI*2);c.fill();c.fillStyle=C.muzzle;c.beginPath();c.arc(cx+sx*105,cy-97,32,0,Math.PI*2);c.fill()}
-c.fillStyle=C.fur;c.beginPath();c.ellipse(cx,cy+235,150,155,0,0,Math.PI*2);c.fill();c.fillStyle=C.light;c.beginPath();c.ellipse(cx,cy-10,155,140,0,0,Math.PI*2);c.fill();c.fillStyle=C.fur;c.beginPath();c.ellipse(cx,cy-5,150,135,0,0,Math.PI*2);c.fill();c.fillStyle=C.muzzle;c.beginPath();c.ellipse(cx,cy+47,75,57,0,0,Math.PI*2);c.fill();c.fillStyle="#2a160c";c.beginPath();c.ellipse(cx,cy+20,26,20,0,0,Math.PI*2);c.fill();
-for(let sx of [-1,1]){c.fillStyle="#2a160c";c.beginPath();c.ellipse(cx+sx*58,cy-56,19,25,0,0,Math.PI*2);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(cx+sx*53,cy-65,6,0,Math.PI*2);c.fill()}
-heart(c,cx,cy+250,11.5*beat,C.pink);for(let sx of [-1,1]){c.fillStyle=C.fur;c.beginPath();c.arc(cx+sx*185,cy+250,44,0,Math.PI*2);c.fill();c.fillStyle=C.muzzle;c.beginPath();c.arc(cx+sx*185,cy+253,22,0,Math.PI*2);c.fill()}
-}return s}
-function textScene(scene,t){let out=document.createElement('canvas');out.width=900;out.height=900;let c=out.getContext('2d');c.clearRect(0,0,900,900);c.font="bold 14px monospace";c.textBaseline="middle";
-for(let r=0,y=8;y<900;y+=18,r++){let phrase=phrases[(r+Math.floor(t*2))%phrases.length]+" · ";let line=phrase.repeat(14);let shift=((t*22*(r%2?1:-1))%600);c.fillStyle=r%3===0?"#f2eaff":"#d5c5ed";c.fillText(line,-shift,y)}
-c.globalCompositeOperation="destination-in";c.drawImage(scene,0,0);c.globalCompositeOperation="source-over";return out}
-function drawRows(img,t,transition){ctx.save();ctx.translate(0,OFF);if(transition){for(let r=0;r<50;r++){let y=r*18;let delay=r/50*1.5;let u=Math.max(0,Math.min(1,(t-4-delay)/.8));let ease=u*u*(3-2*u);let dx=(r%2?1:-1)*ease*900*1.25;ctx.drawImage(img,dx,y,900,18,0,y,900,18)}}else ctx.drawImage(img,0,0);ctx.restore()}
-function render(now){let t=(now-start)/1000;ctx.fillStyle="#050309";ctx.fillRect(0,0,W,H);let s=sceneAt(t),txt=textScene(s,t);
-if(t<2.4){ctx.save();ctx.beginPath();ctx.rect(0,OFF,900,900*t/2.4);ctx.clip();drawRows(txt,t,false);ctx.restore()}
-else if(t<4){drawRows(txt,t,false)}
-else if(t<6.2){drawRows(txt,t,true)}
-else{let u=Math.min(1,(t-6.2)/1.6);ctx.save();ctx.globalAlpha=u;drawRows(txt,t,false);ctx.restore()}
-if(t>8.5&&Math.random()<.035){let a=Math.random()*Math.PI*2,r=Math.random()*70;glows.push({x:450+Math.cos(a)*r*1.6,y:870+Math.sin(a)*r,b:t,p:phrases[Math.floor(Math.random()*phrases.length)]})}
-glows=glows.filter(g=>t-g.b<.9);for(let g of glows){let k=t-g.b;ctx.save();ctx.globalAlpha=1-k/.9;ctx.font="bold 22px monospace";ctx.textAlign="center";ctx.fillStyle="#10081a";let w=ctx.measureText(g.p).width;ctx.fillRect(g.x-w/2-12,g.y-22,w+24,38);ctx.fillStyle="#ffd68c";ctx.fillText(g.p,g.x,g.y-20*Math.min(1,k/.3));ctx.restore()}
-requestAnimationFrame(render)}
-document.getElementById('replay').onclick=()=>{start=performance.now();glows=[]};requestAnimationFrame(render)})();
+function envelope(t){let x=120,y=230,w=660,h=430;sc.fillStyle=PURPLE;sc.fillRect(x,y,w,h);sc.strokeStyle=LAV;sc.lineWidth=14;sc.strokeRect(x,y,w,h);sc.beginPath();sc.moveTo(x,y);sc.lineTo(x+w/2,y+h*.55);sc.lineTo(x+w,y);sc.moveTo(x,y+h);sc.lineTo(x+w/2,y+h*.45);sc.lineTo(x+w,y+h);sc.stroke();let p=1+.15*Math.max(Math.exp(-Math.pow((t-2.8)/.12,2)),Math.exp(-Math.pow((t-3.25)/.12,2)));heart(sc,x+w/2,y+h*.55,2.4*p,"#e1a8ff");sc.font="bold 150px Georgia";sc.textAlign="center";sc.textBaseline="middle";sc.lineWidth=13;sc.strokeStyle="#10051e";sc.strokeText("DAISY",450,y+h-85);sc.fillStyle=CREAM;sc.fillText("DAISY",450,y+h-85)}
+function teddy(t){let cx=450,cy=300,beat=1+.06*Math.exp(-Math.pow((t%1.15)/.07,2))+.04*Math.exp(-Math.pow(((t%1.15)-.22)/.07,2));for(let sx of [-1,1]){sc.fillStyle=FUR;sc.beginPath();sc.ellipse(cx+sx*80-0,cy+372,65,42,0,0,Math.PI*2);sc.fill();sc.beginPath();sc.arc(cx+sx*105,cy-100,58,0,Math.PI*2);sc.fill();sc.fillStyle=MUZZLE;sc.beginPath();sc.arc(cx+sx*105,cy-97,32,0,Math.PI*2);sc.fill()}sc.fillStyle=FUR;sc.beginPath();sc.ellipse(cx,cy+235,150,155,0,0,Math.PI*2);sc.fill();sc.fillStyle=LIGHT;sc.beginPath();sc.ellipse(cx,cy-10,155,140,0,0,Math.PI*2);sc.fill();sc.fillStyle=FUR;sc.beginPath();sc.ellipse(cx,cy-5,150,135,0,0,Math.PI*2);sc.fill();sc.fillStyle=MUZZLE;sc.beginPath();sc.ellipse(cx,cy+47,75,57,0,0,Math.PI*2);sc.fill();sc.fillStyle="#2a160c";sc.beginPath();sc.ellipse(cx,cy+20,26,20,0,0,Math.PI*2);sc.fill();for(let sx of [-1,1]){sc.fillStyle="#2a160c";sc.beginPath();sc.ellipse(cx+sx*58,cy-56,19,25,0,0,Math.PI*2);sc.fill();sc.fillStyle="#fff";sc.beginPath();sc.arc(cx+sx*58-8,cy-40,10,0,Math.PI*2);sc.fill()}heart(sc,cx,cy+250,11.5*beat,PINK);for(let sx of [-1,1]){sc.fillStyle=FUR;sc.beginPath();sc.arc(cx+sx*185,cy+250,44,0,Math.PI*2);sc.fill();sc.fillStyle=MUZZLE;sc.beginPath();sc.arc(cx+sx*185,cy+253,22,0,Math.PI*2);sc.fill()}}
+function makeWords(t){wc.clearRect(0,0,W,H);wc.font="bold 14px monospace";wc.fillStyle="#fff";for(let r=0;r<50;r++){let row=rows[r],x=-((row.offset+row.speed*t)%600)-300;wc.fillText(row.line,x,r*CH+14);wc.fillText(row.line,x+600,r*CH+14)}}
+function outline(t){let im=sc.getImageData(0,0,W,H).data;fc.font="bold 17px monospace";fc.fillStyle=LAV;for(let y=CH;y<H-CH;y+=CH){for(let x=CW;x<W-CW;x+=CW){let i=(y*W+x)*4,j=(y*W+x+CW)*4,k=((y+CH)*W+x)*4;let a=im[i]+im[i+1]+im[i+2],b=im[j]+im[j+1]+im[j+2],d=im[k]+im[k+1]+im[k+2];if((a>60)!==(b>60)||(a>60)!==(d>60)){let ch=(Math.abs(a-b)>Math.abs(a-d))?"|":(y%36?"-":"/");fc.fillText(ch,x,y+13)}}}}
+function render(now){let t=(now-start)/1000;sc.fillStyle="#000";sc.fillRect(0,0,W,H);if(t<6.2)envelope(t);else teddy(t);makeWords(t);
+fc.fillStyle="#050309";fc.fillRect(0,0,W,H);fc.save();fc.globalCompositeOperation="source-over";fc.drawImage(words,0,0);fc.globalCompositeOperation="destination-in";fc.drawImage(scene,0,0);fc.restore();
+let img=fc.getImageData(0,0,W,H),d=img.data;for(let i=0;i<d.length;i+=4){let lum=(d[i]+d[i+1]+d[i+2])/3;if(lum>0){d[i]=Math.min(255,d[i]*.78+20);d[i+1]=Math.min(255,d[i+1]*.78+14);d[i+2]=Math.min(255,d[i+2]*.78+38);d[i+3]=255}}fc.putImageData(img,0,0);
+if(t<2.4){fc.fillStyle="#000";fc.fillRect(0,0,W,H*t/2.4)}
+if(t>4&&t<6.2){let u=Math.min(1,(t-4)/1.6);fc.save();fc.globalAlpha=1-u*.65;fc.drawImage(scene,0,0);fc.restore()}
+if(t>8.5&&(glow.length===0||t-glow[glow.length-1].born>1)){let a=Math.random()*Math.PI*2,r=Math.random()*70;glow.push({p:phrases[Math.floor(Math.random()*(phrases.length-1))],x:450+Math.cos(a)*r*1.6,y:520+Math.sin(a)*r,born:t})}
+for(let g of glow.slice(-4)){let k=t-g.born;if(k<.9){fc.save();fc.globalAlpha=k>.1&&k<.2?0:1;fc.font="bold 26px monospace";fc.textAlign="center";let w=fc.measureText(g.p).width;fc.fillStyle="#10081a";fc.fillRect(g.x-w/2-12,g.y-20,w+24,36);fc.fillStyle="#ffd68c";fc.fillText(g.p,g.x,g.y-20*Math.min(1,k/.3));fc.restore()}}
+ctx.drawImage(frame,0,0);requestAnimationFrame(render)}
+document.getElementById("replay").onclick=()=>{start=performance.now();glow=[]};requestAnimationFrame(render);
+})();
 </script></main></body></html>
