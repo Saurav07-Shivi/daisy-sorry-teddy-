@@ -69,7 +69,7 @@ def draw_envelope(surf, t):
     pulse = 1 + 0.15 * max(math.exp(-((t - 2.8) / 0.12) ** 2), math.exp(-((t - 3.25) / 0.12) ** 2))
     pygame.draw.polygon(surf, (225, 168, 255), heart_points(x + w / 2, y + h * 0.55, 2.4 * pulse))
     big = pygame.font.Font(None, 170)
-    dark = big.render("DAISY", True, (10, 4, 20)); label = big.render("FOR YOU", True, CREAM)
+    dark = big.render("DAISY", True, (10, 4, 20)); label = big.render("DAISY", True, CREAM)
     box = label.get_rect(center=(x + w / 2, y + h - 85))
     for ox in (-6, 0, 6):
         for oy in (-6, 0, 6):
