@@ -1,1 +1,2 @@
-pygame-ce>=2.5\nnumpy\n
+pygame-ce>=2.5
+numpy
