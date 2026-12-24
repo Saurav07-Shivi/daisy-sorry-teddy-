@@ -34,13 +34,13 @@ function envelope(t){
  const x=120,y=230,w=660,h=430;
  ctx.fillStyle=C.purple;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.lav;ctx.lineWidth=14;ctx.strokeRect(x,y,w,h);
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(450,y+h*.55);ctx.lineTo(x+w,y);ctx.moveTo(x,y+h);ctx.lineTo(450,y+h*.45);ctx.lineTo(x+w,y+h);ctx.stroke();
- let pulse=1+.12*Math.max(Math.exp(-((t-2.8)/.12)**2),Math.exp(-((t-3.25)/.12)**2));
+ let pulse=1+.12*Math.max(Math.exp(-Math.pow((t-2.8)/.12,2)),Math.exp(-Math.pow((t-3.25)/.12,2)));
  heart(450,465,2.6*pulse,'#e1a8ff');
  ctx.font='bold 76px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.lineWidth=8;ctx.strokeStyle='#10051e';ctx.strokeText(recipient,450,575);ctx.fillStyle=C.cream;ctx.fillText(recipient,450,575);
 }
 function teddy(t){
- const cx=450,cy=300,beat=1+.06*Math.exp(-((t%1.15)/.07)**2)+.04*Math.exp(-(((t%1.15)-.22)/.07)**2);
+ const cx=450,cy=300,beat=1+.06*Math.exp(-Math.pow((t%1.15)/.07,2))+.04*Math.exp(-Math.pow(((t%1.15)-.22)/.07,2));
  for(const sx of [-1,1]){
   ctx.fillStyle=C.fur;ctx.beginPath();ctx.ellipse(cx+sx*80,cy+372,65,42,0,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(cx+sx*105,cy-100,58,0,Math.PI*2);ctx.fill();
