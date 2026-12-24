@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170d29">
+<title>For You · Sorry Teddy</title>
+<style>
+:root{--bg:#170d29;--purple:#7a4cc2;--lav:#d9c4ff;--cream:#fff2e2;--pink:#f696dc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Georgia,serif}
+body{display:grid;place-items:center;color:var(--cream)}
+canvas{display:block;width:min(100vw,100vh);height:min(100vw,100vh);max-width:100vw;max-height:100vh}
+.hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;font:12px system-ui;color:#d9c4ff99;pointer-events:none}
+.controls{position:fixed;top:12px;right:12px;display:flex;gap:8px}
+button{border:1px solid #d9c4ff66;background:#28183d;color:#fff2e2;border-radius:999px;padding:8px 12px;font:12px system-ui}
+button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<canvas id="art" width="900" height="900" aria-label="Animated sorry teddy"></canvas>
+<div class="controls"><button id="replay">↻ Replay</button><button id="switch">Switch version</button></div>
+<div class="hint">A little note made with love · tap Replay anytime</div>
+<script>
+(()=>{
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+const params=new URLSearchParams(location.search);
+let recipient=(params.get('to')||'you').toLowerCase()==='daisy'?'DAISY':'FOR YOU';
+let start=performance.now(),particles=[];
+const phrases=["I'm sorry","maaf kar do","lo siento","je suis désolé","mi dispiace","desculpa","прости меня","patawad","xin lỗi","kshama karo","mannichidu","amake khoma koro","mainu maaf kar de","förlåt","pardon","I'm truly sorry","maaf karna"];
+const C={purple:'#7a4cc2',lav:'#d9c4ff',cream:'#fff2e2',fur:'#a86f45',light:'#e0ad7c',dark:'#5a3520',muzzle:'#f2d6b3',pink:'#f696dc'};
+function heart(x,y,s,fill){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,8);ctx.bezierCurveTo(-22,-8,-15,-24,0,-12);ctx.bezierCurveTo(15,-24,22,-8,0,8);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.restore()}
+function textFit(txt,x,y,max,font,color){ctx.save();ctx.font=font;let w=ctx.measureText(txt).width;if(w>max)ctx.font=(parseInt(font)*max/w)+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(txt,x,y);ctx.restore()}
+function envelope(t){
+ const x=120,y=230,w=660,h=430;
+ ctx.fillStyle=C.purple;ctx.fillRect(x,y,w,h);ctx.strokeStyle=C.lav;ctx.lineWidth=14;ctx.strokeRect(x,y,w,h);
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(450,y+h*.55);ctx.lineTo(x+w,y);ctx.moveTo(x,y+h);ctx.lineTo(450,y+h*.45);ctx.lineTo(x+w,y+h);ctx.stroke();
+ let pulse=1+.12*Math.max(Math.exp(-((t-2.8)/.12)**2),Math.exp(-((t-3.25)/.12)**2));
+ heart(450,465,2.6*pulse,'#e1a8ff');
+ ctx.font='bold 76px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineWidth=8;ctx.strokeStyle='#10051e';ctx.strokeText(recipient,450,575);ctx.fillStyle=C.cream;ctx.fillText(recipient,450,575);
+}
+function teddy(t){
+ const cx=450,cy=300,beat=1+.06*Math.exp(-((t%1.15)/.07)**2)+.04*Math.exp(-(((t%1.15)-.22)/.07)**2);
+ for(const sx of [-1,1]){
+  ctx.fillStyle=C.fur;ctx.beginPath();ctx.ellipse(cx+sx*80,cy+372,65,42,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+sx*105,cy-100,58,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=C.muzzle;ctx.beginPath();ctx.arc(cx+sx*105,cy-97,32,0,Math.PI*2);ctx.fill();
+ }
+ ctx.fillStyle=C.fur;ctx.beginPath();ctx.ellipse(cx,cy+235,150,155,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=C.light;ctx.beginPath();ctx.ellipse(cx,cy-10,155,140,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=C.fur;ctx.beginPath();ctx.ellipse(cx,cy-5,150,135,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=C.muzzle;ctx.beginPath();ctx.ellipse(cx,cy+47,75,57,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#2a160c';ctx.beginPath();ctx.ellipse(cx,cy+20,26,20,0,0,Math.PI*2);ctx.fill();
+ for(const sx of [-1,1]){ctx.fillStyle='#2a160c';ctx.beginPath();ctx.ellipse(cx+sx*58,cy-56,19,25,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.beginPath();ctx.arc(cx+sx*58-5,cy-65,6,0,Math.PI*2);ctx.fill()}
+ heart(cx,cy+250,11.5*beat,C.pink);
+ for(const sx of [-1,1]){ctx.fillStyle=C.fur;ctx.beginPath();ctx.arc(cx+sx*185,cy+250,44,0,Math.PI*2);ctx.fill();ctx.fillStyle=C.muzzle;ctx.beginPath();ctx.arc(cx+sx*185,cy+253,22,0,Math.PI*2);ctx.fill()}
+}
+function makeTextTexture(t){
+ const off=document.createElement('canvas');off.width=900;off.height=900;const c=off.getContext('2d');
+ c.fillStyle='#fff';c.font='bold 15px monospace';
+ for(let y=10;y<900;y+=18){let x=-((t*18+y*7)%620);while(x<900){c.fillText(phrases[Math.floor((y+x+t*4)/31)%phrases.length]+' · ',x,y);x+=145}}
+ return off;
+}
+function render(now){
+ const t=(now-start)/1000;ctx.fillStyle='#170d29';ctx.fillRect(0,0,900,900);
+ if(t<6.2){envelope(t);if(t<2.4){ctx.fillStyle='#000';ctx.fillRect(0,0,900,900*(1-t/2.4))}}
+ else teddy(t);
+ const scene=document.createElement('canvas');scene.width=900;scene.height=900;const sc=scene.getContext('2d');
+ sc.fillStyle='#170d29';sc.fillRect(0,0,900,900);
+ if(t<6.2){
+  const x=120,y=230,w=660,h=430;sc.fillStyle=C.purple;sc.fillRect(x,y,w,h);sc.strokeStyle=C.lav;sc.lineWidth=14;sc.strokeRect(x,y,w,h);
+  sc.beginPath();sc.moveTo(x,y);sc.lineTo(450,y+h*.55);sc.lineTo(x+w,y);sc.moveTo(x,y+h);sc.lineTo(450,y+h*.45);sc.lineTo(x+w,y+h);sc.stroke();
+ } else {
+  sc.fillStyle=C.fur;sc.beginPath();sc.ellipse(450,672,150,155,0,0,Math.PI*2);sc.fill();sc.beginPath();sc.ellipse(450,290,155,140,0,0,Math.PI*2);sc.fill();
+  for(const sx of [-1,1]){sc.beginPath();sc.arc(450+sx*105,200,58,0,Math.PI*2);sc.fill();sc.beginPath();sc.ellipse(450+sx*80,672,65,42,0,0,Math.PI*2);sc.fill()}
+ }
+ const words=makeTextTexture(t);
+ sc.globalCompositeOperation='source-in';sc.drawImage(words,0,0);sc.globalCompositeOperation='source-over';
+ ctx.save();ctx.globalAlpha=t>6.2?.88:.30;ctx.drawImage(scene,0,0);ctx.restore();
+ if(t>8.5){
+  if(Math.random()<.035)particles.push({x:450+(Math.random()-.5)*125,y:550+(Math.random()-.5)*90,born:t,txt:phrases[Math.floor(Math.random()*phrases.length)]});
+  particles=particles.filter(p=>t-p.born<1.1);
+  for(const p of particles){ctx.save();ctx.globalAlpha=1-(t-p.born)/1.1;textFit(p.txt,p.x,p.y-(t-p.born)*20,170,'bold 18px monospace','#ffd68c');ctx.restore()}
+ }
+ requestAnimationFrame(render);
+}
+document.getElementById('replay').onclick=()=>{start=performance.now();particles=[]};
+document.getElementById('switch').onclick=()=>{location.href='?to='+(recipient==='DAISY'?'you':'daisy')};
+requestAnimationFrame(render);
+})();
+</script>
+</body></html>
