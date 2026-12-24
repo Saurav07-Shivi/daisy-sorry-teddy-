@@ -1,10 +1,19 @@
-# Sorry Teddy — For You & Daisy
+# 🧸 Daisy — Sorry Teddy
 
-A small animated apology page.
+A personal adaptation of the original Sorry Teddy Pygame animation by @arpita_techai. The original animation, text-rendering algorithm, colors, dimensions (900×900), envelope-to-teddy transition, and heart effects are retained; the envelope message is changed to **DAISY**.
 
-- Open the default page to see the **FOR YOU** version.
-- Add `?to=daisy` to the URL to see the **DAISY** version.
-- Use **Replay** to restart the animation and **Switch version** to change the envelope text.
+## Run locally
+```bash
+python -m pip install pygame-ce numpy
+python main.py
+``
 
-## GitHub Pages
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/(root)**, then Save.
+Press **R** to replay, **S** to save a screenshot, and **Esc** to quit.
+
+## Browser build
+This repository includes a GitHub Actions workflow that builds the Pygame project with Pygbag and deploys `build/web` to GitHub Pages whenever code is pushed to `main`.
+
+In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Then open **Actions** and wait for the “Build and deploy Daisy Sorry Teddy” workflow to finish.
+
+Original project: https://github.com/Argupta99/creative-code-reels/tree/main/sorry-teddy
+Original author attribution is retained in the Python source.
