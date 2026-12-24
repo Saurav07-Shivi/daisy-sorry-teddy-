@@ -136,7 +136,7 @@ def outline_cells(scene):
     return cells
 
 
-async async def main():
+async def main():
     pygame.init()
     screen = pygame.display.set_mode((W, H))
     pygame.display.set_caption("Daisy")
